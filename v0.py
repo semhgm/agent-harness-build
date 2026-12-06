@@ -6,7 +6,7 @@ client = OpenAI(
     base_url="http://localhost:11434/v1",  # OpenAI yerine senin bilgisayarın
     api_key="ollama"                        # gerçek key gerekmiyor, herhangi bir şey yaz
 )
-MODEL = "qwen3:8b-q4_K_M"
+MODEL = "qwen3:8b"
 
 def chat(user_input: str) -> str:
     response = client.chat.completions.create(

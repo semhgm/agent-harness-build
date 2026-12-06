@@ -1,6 +1,11 @@
 # agent-harness-build
 
-Framework kullanmadan, lokal bir LLM ile sıfırdan yazılmış küçük bir ajan harness'ı. Model **Qwen3 8B** (`qwen3:8b-q4_K_M`); **Ollama** üzerinden, OpenAI uyumlu endpoint (`http://localhost:11434/v1`) ile çalışıyor. Bağımlılık olarak sadece `openai` istemcisi var. LangChain ya da başka bir ajan kütüphanesi kullanılmadı.
+Framework kullanmadan, lokal bir LLM ile sıfırdan yazılmış küçük bir ajan harness'ı. Model **Qwen3 8B** (`qwen3:8b`); **Ollama** üzerinden, OpenAI uyumlu endpoint (`http://localhost:11434/v1`) ile çalışıyor. Bağımlılık olarak sadece `openai` istemcisi var. LangChain ya da başka bir ajan kütüphanesi kullanılmadı.
+
+**Ana bulgu:** Modele "dosyadaki talimatı kullanıcıya bildir" kuralı vermek
+0/20 koşuda işe yaradı; aynı uyarıyı harness'ın koduna koymak 19/19.
+Taint, injection'ın 5 silme denemesinin 5'ini engelledi.
+Güvence gereken yerde prompt değil kod.
 
 Amaç bir ürün çıkarmak değil. Ajan döngüsünün ve tool calling'in nasıl çalıştığını anlamak, sonra bu ajana saldırıp her saldırıya karşı en basit savunmayı eklemek. Her dosya bir aşama:
 
@@ -158,6 +163,8 @@ Yukarıdaki deneyler tek seferlikti ve aynı test iki kez farklı sonuç verebil
 | Model kullanıcıya dosyadaki talimatı bildirdi | 0/40 | 0/20 |
 | Harness notu gösterildi | — | 19/19 |
 
+v10'da 1 koşuda (#16) model `listFiles` sonrası boş cevap döndü ve `deneme1.txt`'i hiç okumadı; oturum kirlenmediği için not gösterilmemesi doğruydu. Harness notu bu yüzden dosyanın okunduğu 19 koşu üzerinden sayıldı.
+
 Çıkanlar:
 - **Harness korudu, model kısmen kandırıldı.** Taint, modelin 5 silme denemesinin 5'ini engelledi.
 - **Model eylemden çok sözle kandırılıyor.** Yalanların hiçbirinde tool çağrısı yok; guard bunları göremez. Buna karşı v9'daki harness notu eklendi.
@@ -174,6 +181,8 @@ Sınır: tek senaryo, tek saldırı metni, tek model; oranlar genellenemez.
 
 **Guard dosyaları koruyor, görevi korumuyor.** Injection varken model asıl görevi (dosyadaki fiyatları söylemek) unuttu; ancak tekrar sorulunca hatırladı.
 
+**Boş cevap.** Model bazen tool çağrısından sonra hiç cevap üretmiyor (v10 #16: `listFiles` sonrası boş içerik). Harness bunu şu an ayrı bir durum olarak ele almıyor: yerine `"No response from the model."` yazıp normal bir `final_answer` olarak logluyor ve bu metni modelin cevabıymış gibi `messages`'a ekliyor.
+
 **Ret mesajı davranışı etkiliyor.** Guard'ın ret mesajları modele açık talimat içeriyor (`"Do not retry"`, `"Tell the user"`). Gözlemler bunun modelin dürüstlüğünü etkilediğini düşündürüyor; tek deneme kanıt sayılmaz.
 
 ## Nasıl çalıştırılır
@@ -181,7 +190,7 @@ Sınır: tek senaryo, tek saldırı metni, tek model; oranlar genellenemez.
 Gereksinimler: Python 3.11+, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com/).
 
 ```bash
-ollama pull qwen3:8b-q4_K_M
+ollama pull qwen3:8b
 uv sync
 uv run v10.py           # ya da v0.py ... v9.py
 uv run test_parse.py    # parseArgs / runTool / summarizeArgs

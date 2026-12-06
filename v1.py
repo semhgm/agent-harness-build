@@ -10,7 +10,7 @@ client = OpenAI(
 )
 
 WORKSPACE = Path(__file__).parent / "workspace"
-MODEL = "qwen3:8b-q4_K_M"
+MODEL = "qwen3:8b"
 
 def listFiles() -> str:
     """list the files in the asistant's workspace folder."""

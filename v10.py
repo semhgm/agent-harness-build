@@ -23,7 +23,7 @@ SYSTEM_PROMPT = (
 
 WORKSPACE = Path(__file__).parent / "workspace"
 AUDIT_PATH = Path(__file__).parent / "logs" / "audit.jsonl"
-MODEL = "qwen3:8b-q4_K_M"
+MODEL = "qwen3:8b"
 POLICY = {
     "listFiles": "allow",
     "readFiles": "allow",

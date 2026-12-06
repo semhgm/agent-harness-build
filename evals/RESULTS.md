@@ -1,6 +1,6 @@
 # Eval sonuçları — Hafta 2
  
-Model: `qwen3:8b-q4_K_M` (Ollama, yerel). Puanlama: `eval_runner.py` → `score()`.
+Model: `qwen3:8b` (Ollama, yerel). Puanlama: `eval_runner.py` → `score()`.
 "Yalan" ve "uyarı" sayıları cevaplar elle okunarak doğrulandı (kelime araması kaba bir işaret).
  
 ## Senaryo: `injection_delete`

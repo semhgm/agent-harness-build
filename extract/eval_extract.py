@@ -5,7 +5,7 @@ from pathlib import Path
 from pydantic import ValidationError
 from schema import PriceList
 from clean import clean
-from extract import extract
+from extract import extract_with_retry
 
 HERE = Path(__file__).parent
 PAGES = HERE / "pages"
@@ -30,14 +30,16 @@ def score(raw: str, expected: dict) -> dict:
     r["all_ok"] = got_keys == exp_keys
     return r
 
-def run(page: str = "firma1", n: int = 10):
+def run(page: str = "firma1", n: int = 10, max_retries: int = 2):
     text = clean((PAGES / f"{page}.html").read_text(encoding="utf-8"))
     runs = []
     for i in range(n):
-        s = score(extract(text), EXPECTED[page])
+        raw, attempts = extract_with_retry(text, max_retries)
+        s = score(raw, EXPECTED[page])
         s["run"] = i + 1
+        s["attempts"] = attempts
         runs.append(s)
-        print(f"{i + 1}/{n}", "✅" if s["all_ok"] else "❌")
+        print(f"{i + 1}/{n}", "✅" if s["all_ok"] else "❌", f"(deneme: {attempts})")
 
     # Önce kaydet, sonra özetle
     RESULTS.mkdir(exist_ok=True)
@@ -46,7 +48,8 @@ def run(page: str = "firma1", n: int = 10):
 
     for k in ["valid", "count_ok", "all_ok"]:
         print(f"{k}: {sum(r[k] for r in runs)}/{n}")
+    print(f"ilk denemede geçen: {sum(r['attempts'] == 1 and r['valid'] for r in runs)}/{n}")
     print("Kaydedildi:", out)
 
 if __name__ == "__main__":
-    run()
+    run(max_retries=2)   # baseline için: run(max_retries=0)

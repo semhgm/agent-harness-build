@@ -1,6 +1,7 @@
 # extract/fetch.py
 from pathlib import Path
 import httpx
+import json
 
 PAGES = Path(__file__).parent / "pages"   # extract/pages klasörü
 
@@ -16,11 +17,7 @@ def save(name: str, html: str) -> Path:
     path.write_text(html, encoding="utf-8")
     return path
 
-FIRMS = {
-    "firma1": "REDACTED_URL",
-    "firma2": "REDACTED_URL",
-    "firma3": "REDACTED_URL",
-}
+FIRMS = json.loads((Path(__file__).parent / "firms.json").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
         for name, url in FIRMS.items():

@@ -52,4 +52,6 @@ def run(page: str = "firma1", n: int = 10, max_retries: int = 2):
     print("Kaydedildi:", out)
 
 if __name__ == "__main__":
-    run(max_retries=2)   # baseline için: run(max_retries=0)
+    for page in EXPECTED:                     # expected.json'daki her firma: firma1, firma2, firma3
+        print(f"\n===== {page} =====")
+        run(page, n=10, max_retries=2)

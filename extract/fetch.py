@@ -16,10 +16,17 @@ def save(name: str, html: str) -> Path:
     path.write_text(html, encoding="utf-8")
     return path
 
+FIRMS = {
+    "firma1": "REDACTED_URL",
+    "firma2": "REDACTED_URL",
+    "firma3": "REDACTED_URL",
+}
+
 if __name__ == "__main__":
-    url = "REDACTED_URL"
-    html = fetch(url)
-    path = save("firma1", html)
-    print("Kaydedildi:", path)
-    print("Uzunluk:", len(html))
-    print(html[:500])
+        for name, url in FIRMS.items():
+            if (PAGES / f"{name}.html").exists():
+                print(name, "→ zaten var, atlandı")
+                continue
+            html = fetch(url)                  # ❌ if'in içinde kalmış
+            path = save(name, html)
+            print(name, "→", len(html), "karakter")

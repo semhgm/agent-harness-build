@@ -12,13 +12,16 @@ class PriceItem(BaseModel):
     currency: Literal["TRY", "USD", "EUR"] = Field(
         description="Para birimi.")
     vat_included: bool = Field(
-        description="Metinde 'KDV hariç' yazıyorsa false, 'KDV dahil' yazıyorsa true.")
+        description="Fiyatın yanında '+KDV', 'KDV hariç' veya 'KDV eklenecektir' "
+                "gibi bir ifade varsa false. Sadece fiyatın KDV dahil olduğu "
+                "açıkça söyleniyorsa true.")
     is_promo: bool = Field(
-        description="Kampanya ya da aya özel fiyatsa true.")                                     # kampanya fiyatı mı?
+        description="Sadece fiyatın kendisi indirimli ya da belirli bir aya özelse true. "
+                    "'6 ay peşin ödemede 1 ay hediye' gibi koşullu teklifler false.")                                    # kampanya fiyatı mı?
 
 class PriceList(BaseModel):
     company: str = Field(min_length=1)
-    items: list[PriceItem]
+    items: list[PriceItem] = Field(min_length=1)
 
 if __name__ == "__main__":
     good = '''{"company":"Firma1","items":[{"name":"Orta Boy Konteyner",

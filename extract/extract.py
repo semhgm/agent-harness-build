@@ -4,6 +4,8 @@ from openai import OpenAI
 from schema import PriceList
 from clean import clean
 from pydantic import ValidationError
+import re
+
 
 
 PAGES = Path(__file__).parent / "pages"
@@ -34,6 +36,15 @@ def short_errors(e: ValidationError) -> str:
     # Pydantic'in uzun hatasını kısa satırlara çevir: "items.2.monthly_price: ..."
     return "\n".join(f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in e.errors())
 
+def detect_vat(text: str) -> bool | None:
+    t = text.lower()
+    # Önce "hariç" anlamına gelen ifadeler
+    if re.search(r"\+\s*kdv|kdv\s*hari[çc]|kdv\s*dahil\s*de[ğg]il|kdv\S*\s*(bedeli\s*)?(ilave|eklen)", t):
+        return False
+    # Sonra "dahil" (ama "dahil mi?" sorusu değil)
+    if re.search(r"kdv\s*dahil(?!\s*mi)", t):
+        return True
+    return None 
 
 def extract_with_retry(text: str, max_retries: int = 2) -> tuple[str, int]:
     messages = [{"role": "system", "content": SYSTEM},
@@ -41,8 +52,13 @@ def extract_with_retry(text: str, max_retries: int = 2) -> tuple[str, int]:
     for attempt in range(1, max_retries + 2):          # 1 ilk deneme + 2 retry
         raw = ask(messages)
         try:
-            PriceList.model_validate_json(raw)
-            return raw, attempt                         # geçti
+            prices = PriceList.model_validate_json(raw)     # cevabı Python nesnesine çevir
+            vat = detect_vat(text)                          # kod sayfaya bakıp karar veriyor
+            if vat is not None:                             # emin olduysa
+                for item in prices.items:
+                    item.vat_included = vat                 # modelin yazdığının üzerine yaz
+                raw = prices.model_dump_json()              # tekrar JSON'a çevir
+            return raw, attempt                             # geçti                     # geçti
         except ValidationError as e:
             if attempt == max_retries + 1:
                 return raw, attempt                     # hak bitti, hatalı haliyle dön
@@ -56,13 +72,9 @@ def extract_with_retry(text: str, max_retries: int = 2) -> tuple[str, int]:
 
 
 if __name__ == "__main__":
-    text = clean((PAGES / "firma1.html").read_text(encoding="utf-8"))
-    raw = extract(text)
-    try:
-        prices = PriceList.model_validate_json(raw)
-        print("✅ GEÇTİ")
-        for item in prices.items:
-            print("   ", item)
-    except ValidationError as e:
-        print("❌ REDDEDİLDİ")
-        print(e)
+    for path in sorted(PAGES.glob("*.html")):            # pages/ içindeki tüm .html dosyaları
+        html = path.read_text(encoding="utf-8")
+        text = clean(html)
+        print(f"\n===== {path.stem} =====")              # path.stem: "firma2.html" → "firma2"
+        print("HTML:", len(html), "→ temiz:", len(text))
+        print(text)

@@ -12,9 +12,10 @@ PAGES = HERE / "pages"
 RESULTS = HERE / "results"
 EXPECTED = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
 
+
 def key(item):
-    # İsimle değil sayılarla karşılaştır (model ismi biraz farklı yazabilir)
-    return (item["volume_m3"], item["monthly_price"], item["vat_included"], item["is_promo"])
+    return (item["volume_m3"], item["monthly_price"], item["vat_included"], item["is_promo"],
+            item.get("currency", "TRY"))
 
 def score(raw: str, expected: dict) -> dict:
     r = {"valid": False, "count_ok": False, "all_ok": False, "raw": raw}

@@ -24,6 +24,6 @@ if __name__ == "__main__":
             if (PAGES / f"{name}.html").exists():
                 print(name, "→ zaten var, atlandı")
                 continue
-            html = fetch(url)                  # ❌ if'in içinde kalmış
+            html = fetch(url)                 
             path = save(name, html)
             print(name, "→", len(html), "karakter")
